@@ -34,16 +34,18 @@ local WorldSpeed = SpudUtils_WorldSpeed
 
 ## Use SpudUtils only when it is installed
 
-In redscript:
+In redscript, guard on `SpudUtils.V0_2`, which exists in version 0.2.0 and every later one. Do not guard on
+`SpudUtils` alone: version 0.1.0 has it too, without `Waypoint`, and a call to a class that is missing stops every
+redscript mod in the game from loading.
 
 ```swift
-@if(ModuleExists("SpudUtils"))
+@if(ModuleExists("SpudUtils.V0_2"))
 import SpudUtils.*
 
-@if(ModuleExists("SpudUtils"))
+@if(ModuleExists("SpudUtils.V0_2"))
 func MyMod_FollowSpeed() -> Bool { return WorldSpeed.Follow("MyMod"); }
 
-@if(!ModuleExists("SpudUtils"))
+@if(!ModuleExists("SpudUtils.V0_2"))
 func MyMod_FollowSpeed() -> Bool { return false; }
 ```
 

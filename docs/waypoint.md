@@ -85,7 +85,7 @@ Map Waypoint Bug Fixes 1.2.0 and 1.2.1 have the same call under another name.
 | Map Waypoint Bug Fixes | SpudUtils |
 | --- | --- |
 | `MappinSystem.TrackMappinByID(id)` | `Waypoint.Track(id)` |
-| `ModuleExists("MapWaypointBugFixes.Tracking")` | `ModuleExists("SpudUtils")` |
+| `ModuleExists("MapWaypointBugFixes.Tracking")` | `ModuleExists("SpudUtils.V0_2")` |
 | `MapWaypointBugFixes_Version() >= 10200` | `SpudUtils_Waypoint` is not `nil` |
 
 Both mods can be installed together.

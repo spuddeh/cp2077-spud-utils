@@ -8,6 +8,9 @@
   queued `SetMappinTracked`. Moved from Map Waypoint Bug Fixes (`MappinSystem.TrackMappinByID`), without its `force`
   argument, which changed nothing on a tracked pin. Works on game 2.5 and 2.51.
 
+- Module `SpudUtils.V0_2`, so a redscript mod can guard on 0.2 or newer. `ModuleExists("SpudUtils")` is also true for
+  0.1.0, which has no `Waypoint`.
+
 ### Changed
 
 - The plugin declares game 2.5 or 2.51, and RED4ext refuses it on any other. Its natives use the SDK's type layouts,
