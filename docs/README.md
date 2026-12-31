@@ -6,6 +6,7 @@ what it takes, what it returns and what happens when it fails.
 | Page | What it gives your mod |
 | --- | --- |
 | [World speed](world-speed.md) | Ads, neon, videos, plant wind and traffic follow slow motion, a full stop and speed-up |
+| [Try it](try-it.md) | Lines to paste into the CET console, to see it work without writing a mod |
 | [API](#api) | Which version of SpudUtils is installed |
 
 **The functions on these pages are the promise.** Functions whose names start with `SpudUtils_` are internal and can

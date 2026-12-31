@@ -7,6 +7,15 @@ A shared library for Cyberpunk 2077 mods. It does nothing on its own: other mods
 - **World speed:** ads, neon, holograms, videos, plant wind and traffic follow slow motion, a full stop and speed-up.
   The unmodded game leaves them at normal speed.
 
+## Download
+
+Get the zip from the [releases page](https://github.com/spuddeh/cp2077-spud-utils/releases), and install it with your mod
+manager or extract it into the game folder.
+
+## Try it
+
+[Try it from the CET console](docs/try-it.md) has lines to paste for slow motion, a full stop and speed-up.
+
 ## API
 
 Every function is documented in [docs](docs/README.md).

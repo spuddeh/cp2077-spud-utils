@@ -1,0 +1,24 @@
+{
+  "$schema_note": "Maps release artifacts to their Nexus Mods targets. To publish, create a GitHub Release tagged '<artifact>-v<version>' (e.g. spudutils-v0.1.0). The release.yml workflow parses the tag, stages each contentDir into its installDir, zips the stage as '<fileBaseName>_v<version>.zip' and attaches the zip to the release. See RELEASING.md.",
+  "$paths_note": "contentDir = repo folder whose CONTENTS ship. installDir = path inside the zip those contents are placed at. The mod ships two game trees: red4ext, holding the prebuilt plugin DLL, and r6, holding its scripts. CI does not build the DLL: rebuild it with plugin/build.ps1 before tagging.",
+  "$file_id_note": "The Nexus file id is NOT stored here. It lives in a REPOSITORY VARIABLE named NEXUS_FILE_ID_SPUDUTILS, which does not exist until the first file has been uploaded to Nexus by hand. Without it the workflow attaches the zip to the GitHub release and skips Nexus.",
+  "artifacts": {
+    "spudutils": {
+      "displayName": "SpudUtils",
+      "fileBaseName": "SpudUtils",
+      "contentDir": [
+        "red4ext",
+        "r6"
+      ],
+      "installDir": [
+        "red4ext",
+        "r6"
+      ],
+      "category": "main",
+      "primary_mod_manager_download": true,
+      "show_requirements_pop_up": true,
+      "update_mod_version": true,
+      "currentVersion": "0.1.0"
+    }
+  }
+}
