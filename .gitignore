@@ -1,0 +1,17 @@
+# Claude Code (local only - never commit; these are internal notes)
+CLAUDE.md
+
+# Nexus AI disclosure section, pasted on the site
+nexus_ai_disclaimer.txt
+
+# Build output
+plugin/build/
+plugin/build-*/
+__pycache__/
+
+# Editor
+.vscode/
+.history/
+*.log
+images/
+*.zip

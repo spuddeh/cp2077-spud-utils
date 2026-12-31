@@ -1,0 +1,1 @@
+A shared library for other mods. It makes ads, neon, holograms, videos, plant wind and traffic follow slow motion, a full stop and speed-up, which the game leaves at normal speed. It does nothing on its own: install it when a mod requires it.
