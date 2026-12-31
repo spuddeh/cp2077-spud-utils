@@ -26,6 +26,7 @@
 #include <cstdint>
 #include <iterator>
 #include <mutex>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -41,7 +42,8 @@ constexpr size_t kMaterialTime = 0x1AC;
 constexpr size_t kWindTime = 0x1B0;
 
 
-constexpr float kMaxSpeed = 10.0f; // the engine's own dilation ceiling
+constexpr float kMaxSpeed = 10.0f;     // the engine's own dilation ceiling
+constexpr float kStopped = 0.00001f;   // the engine runs a full stop at 0.000001
 
 // First bytes of each function. They hold no addresses, so they only change when the code does.
 constexpr uint8_t kLayerTickPrologue[] = {0x48, 0x89, 0x5C, 0x24, 0x08, 0x48, 0x89, 0x6C, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x48, 0x89, 0x7C, 0x24, 0x20, 0x41, 0x54, 0x41, 0x56};
@@ -54,7 +56,7 @@ std::atomic<float> g_gameSpeed{1.0f};
 std::atomic<bool> g_following{false};
 
 std::mutex g_requestLock;
-std::vector<RED4ext::CName> g_requests; // one entry per mod
+std::vector<std::string> g_requests; // one entry per mod
 
 struct Parts
 {
@@ -200,8 +202,9 @@ thread_local bool t_inWorldLayer = false;
 
 void ReadGameSpeed(const UpdateContext* aContext)
 {
-    const float speed = aContext->tick->dilation;
-    g_gameSpeed.store(std::isfinite(speed) ? std::clamp(speed, 0.0f, kMaxSpeed) : 1.0f, std::memory_order_relaxed);
+    float speed = aContext->tick->dilation;
+    speed = std::isfinite(speed) ? std::clamp(speed, 0.0f, kMaxSpeed) : 1.0f;
+    g_gameSpeed.store(speed < kStopped ? 0.0f : speed, std::memory_order_relaxed);
 }
 
 using LayerTickFn = void (*)(void*, const UpdateContext*, void*);
@@ -386,14 +389,21 @@ void TrafficDetour(void* aSystem, float aDt, float aDilation, void* aBuilder, co
 
 // ---- Requests -----------------------------------------------------------------------------------
 
+// Mods are named by String: a CName made from a Lua string carries no text to show again.
+std::string ReadMod(RED4ext::CStackFrame* aFrame)
+{
+    RED4ext::CString mod;
+    RED4ext::GetParameter(aFrame, &mod);
+    ++aFrame->code;
+    return mod.c_str();
+}
+
 void SpudUtils_WorldSpeedFollow(RED4ext::IScriptable*, RED4ext::CStackFrame* aFrame, bool* aOut,
                                 const RED4ext::rtti::IType*)
 {
-    RED4ext::CName mod;
-    RED4ext::GetParameter(aFrame, &mod);
-    ++aFrame->code;
+    const std::string mod = ReadMod(aFrame);
 
-    const bool held = !mod.IsNone() && (g_parts.screens || g_parts.traffic);
+    const bool held = !mod.empty() && (g_parts.screens || g_parts.traffic);
     if (held)
     {
         std::scoped_lock lock(g_requestLock);
@@ -401,7 +411,7 @@ void SpudUtils_WorldSpeedFollow(RED4ext::IScriptable*, RED4ext::CStackFrame* aFr
         {
             g_requests.push_back(mod);
             g_following.store(true, std::memory_order_relaxed);
-            g_sdk->logger->InfoF(g_handle, "World speed: %s asked, %zu held", mod.ToString(), g_requests.size());
+            g_sdk->logger->InfoF(g_handle, "World speed: %s asked, %zu held", mod.c_str(), g_requests.size());
         }
     }
     if (aOut)
@@ -413,9 +423,7 @@ void SpudUtils_WorldSpeedFollow(RED4ext::IScriptable*, RED4ext::CStackFrame* aFr
 void SpudUtils_WorldSpeedRelease(RED4ext::IScriptable*, RED4ext::CStackFrame* aFrame, bool* aOut,
                                  const RED4ext::rtti::IType*)
 {
-    RED4ext::CName mod;
-    RED4ext::GetParameter(aFrame, &mod);
-    ++aFrame->code;
+    const std::string mod = ReadMod(aFrame);
 
     bool released = false;
     {
@@ -424,7 +432,7 @@ void SpudUtils_WorldSpeedRelease(RED4ext::IScriptable*, RED4ext::CStackFrame* aF
         if (released)
         {
             g_following.store(!g_requests.empty(), std::memory_order_relaxed);
-            g_sdk->logger->InfoF(g_handle, "World speed: %s released, %zu held", mod.ToString(), g_requests.size());
+            g_sdk->logger->InfoF(g_handle, "World speed: %s released, %zu held", mod.c_str(), g_requests.size());
         }
     }
     if (aOut)
@@ -444,7 +452,7 @@ void SpudUtils_WorldSpeedRequestCount(RED4ext::IScriptable*, RED4ext::CStackFram
     }
 }
 
-void SpudUtils_WorldSpeedRequest(RED4ext::IScriptable*, RED4ext::CStackFrame* aFrame, RED4ext::CName* aOut,
+void SpudUtils_WorldSpeedRequest(RED4ext::IScriptable*, RED4ext::CStackFrame* aFrame, RED4ext::CString* aOut,
                                  const RED4ext::rtti::IType*)
 {
     int32_t index = -1;
@@ -453,7 +461,8 @@ void SpudUtils_WorldSpeedRequest(RED4ext::IScriptable*, RED4ext::CStackFrame* aF
     if (aOut)
     {
         std::scoped_lock lock(g_requestLock);
-        *aOut = index >= 0 && static_cast<size_t>(index) < g_requests.size() ? g_requests[index] : RED4ext::CName();
+        const bool known = index >= 0 && static_cast<size_t>(index) < g_requests.size();
+        *aOut = RED4ext::CString(known ? g_requests[index].c_str() : "");
     }
 }
 
@@ -510,10 +519,10 @@ void Attach()
 
 void RegisterNatives()
 {
-    SPUDUTILS_NATIVE(SpudUtils_WorldSpeedFollow, "Bool", {"CName", "mod"});
-    SPUDUTILS_NATIVE(SpudUtils_WorldSpeedRelease, "Bool", {"CName", "mod"});
+    SPUDUTILS_NATIVE(SpudUtils_WorldSpeedFollow, "Bool", {"String", "mod"});
+    SPUDUTILS_NATIVE(SpudUtils_WorldSpeedRelease, "Bool", {"String", "mod"});
     SPUDUTILS_NATIVE(SpudUtils_WorldSpeedRequestCount, "Int32");
-    SPUDUTILS_NATIVE(SpudUtils_WorldSpeedRequest, "CName", {"Int32", "index"});
+    SPUDUTILS_NATIVE(SpudUtils_WorldSpeedRequest, "String", {"Int32", "index"});
     SPUDUTILS_NATIVE(SpudUtils_WorldSpeedPart, "Bool", {"Int32", "part"});
     SPUDUTILS_NATIVE(SpudUtils_WorldSpeedCurrent, "Float");
 }

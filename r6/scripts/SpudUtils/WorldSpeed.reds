@@ -8,21 +8,21 @@
 
 module SpudUtils
 
-native func SpudUtils_WorldSpeedFollow(mod: CName) -> Bool;
-native func SpudUtils_WorldSpeedRelease(mod: CName) -> Bool;
+native func SpudUtils_WorldSpeedFollow(mod: String) -> Bool;
+native func SpudUtils_WorldSpeedRelease(mod: String) -> Bool;
 native func SpudUtils_WorldSpeedRequestCount() -> Int32;
-native func SpudUtils_WorldSpeedRequest(index: Int32) -> CName;
+native func SpudUtils_WorldSpeedRequest(index: Int32) -> String;
 native func SpudUtils_WorldSpeedPart(part: Int32) -> Bool;
 native func SpudUtils_WorldSpeedCurrent() -> Float;
 
 public abstract class WorldSpeed {
   /// Makes the world follow the game speed until this mod calls Release. False when the request is refused.
-  public static func Follow(mod: CName) -> Bool {
+  public static func Follow(mod: String) -> Bool {
     return SpudUtils_WorldSpeedFollow(mod);
   }
 
   /// Ends this mod's request. False when it held none.
-  public static func Release(mod: CName) -> Bool {
+  public static func Release(mod: String) -> Bool {
     return SpudUtils_WorldSpeedRelease(mod);
   }
 
@@ -32,8 +32,8 @@ public abstract class WorldSpeed {
   }
 
   /// The mods holding a request, oldest first.
-  public static func Requests() -> array<CName> {
-    let mods: array<CName>;
+  public static func Requests() -> array<String> {
+    let mods: array<String>;
     let count = SpudUtils_WorldSpeedRequestCount();
     let i = 0;
     while i < count {
@@ -55,12 +55,12 @@ public abstract class WorldSpeed {
   }
 
   /// The parts that do not work on the running game version: Screens, Materials, Videos, Traffic.
-  public static func Missing() -> array<CName> {
-    let missing: array<CName>;
-    if !SpudUtils_WorldSpeedPart(0) { ArrayPush(missing, n"Screens"); }
-    if !SpudUtils_WorldSpeedPart(1) { ArrayPush(missing, n"Materials"); }
-    if !SpudUtils_WorldSpeedPart(2) { ArrayPush(missing, n"Videos"); }
-    if !SpudUtils_WorldSpeedPart(3) { ArrayPush(missing, n"Traffic"); }
+  public static func Missing() -> array<String> {
+    let missing: array<String>;
+    if !SpudUtils_WorldSpeedPart(0) { ArrayPush(missing, "Screens"); }
+    if !SpudUtils_WorldSpeedPart(1) { ArrayPush(missing, "Materials"); }
+    if !SpudUtils_WorldSpeedPart(2) { ArrayPush(missing, "Videos"); }
+    if !SpudUtils_WorldSpeedPart(3) { ArrayPush(missing, "Traffic"); }
     return missing;
   }
 }

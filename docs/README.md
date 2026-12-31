@@ -30,8 +30,6 @@ Each class is a global named `SpudUtils_` and then the class name. Read it in `o
 local WorldSpeed = SpudUtils_WorldSpeed
 ```
 
-A Lua string works anywhere a function asks for a `CName`. Read a returned `CName` as text through `.value`.
-
 ## Use SpudUtils only when it is installed
 
 In redscript:
@@ -41,7 +39,7 @@ In redscript:
 import SpudUtils.*
 
 @if(ModuleExists("SpudUtils"))
-func MyMod_FollowSpeed() -> Bool { return WorldSpeed.Follow(n"MyMod"); }
+func MyMod_FollowSpeed() -> Bool { return WorldSpeed.Follow("MyMod"); }
 
 @if(!ModuleExists("SpudUtils"))
 func MyMod_FollowSpeed() -> Bool { return false; }

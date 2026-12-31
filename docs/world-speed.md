@@ -31,12 +31,12 @@ import SpudUtils.*
 
 func MyMod_StartSlowMotion(game: GameInstance) -> Void {
   GameInstance.GetTimeSystem(game).SetTimeDilation(n"MyMod", 0.1);
-  WorldSpeed.Follow(n"MyMod");
+  WorldSpeed.Follow("MyMod");
 }
 
 func MyMod_StopSlowMotion(game: GameInstance) -> Void {
   GameInstance.GetTimeSystem(game).UnsetTimeDilation(n"MyMod");
-  WorldSpeed.Release(n"MyMod");
+  WorldSpeed.Release("MyMod");
 }
 ```
 
@@ -53,15 +53,15 @@ func MyMod_StopSlowMotion(game: GameInstance) -> Void {
 
 ## Functions
 
-### `WorldSpeed.Follow(mod: CName) -> Bool`
+### `WorldSpeed.Follow(mod: String) -> Bool`
 
 Makes the world follow the game speed until this mod calls `Release`.
 
-- **`mod`**: your mod's name.
-- **Returns** true when the request is held, including when it already was. False when `mod` is `None`, or when neither
+- **`mod`**: your mod's name. Capitals count: `MyMod` and `mymod` are two mods.
+- **Returns** true when the request is held, including when it already was. False when `mod` is empty, or when neither
   `Screens` nor `Traffic` works on the running game version.
 
-### `WorldSpeed.Release(mod: CName) -> Bool`
+### `WorldSpeed.Release(mod: String) -> Bool`
 
 Ends this mod's request.
 
@@ -72,7 +72,7 @@ Ends this mod's request.
 
 True while any mod holds a request.
 
-### `WorldSpeed.Requests() -> array<CName>`
+### `WorldSpeed.Requests() -> array<String>`
 
 The mods holding a request, oldest first. Empty when there are none.
 
@@ -85,7 +85,7 @@ with no request held, and it is always 1 when `Screens` is missing.
 
 True when every part works on the running game version. When it is false, `Missing` names the parts that do not.
 
-### `WorldSpeed.Missing() -> array<CName>`
+### `WorldSpeed.Missing() -> array<String>`
 
 The parts that do not work on the running game version. Empty when all of them do.
 
