@@ -6,6 +6,7 @@ what it takes, what it returns and what happens when it fails.
 | Page | What it gives your mod |
 | --- | --- |
 | [World speed](world-speed.md) | Ads, neon, videos, plant wind and traffic follow slow motion, a full stop and speed-up |
+| [Waypoint](waypoint.md) | A map pin your mod sets becomes the tracked waypoint, with its GPS route |
 | [Try it](try-it.md) | Lines to paste into the CET console, to see it work without writing a mod |
 | [API](#api) | Which version of SpudUtils is installed |
 
@@ -54,13 +55,22 @@ if SpudUtils_WorldSpeed then
 end
 ```
 
+## Game versions
+
+SpudUtils loads on game version 2.5 and 2.51. On any other version RED4ext refuses it.
+
+| Module | 2.5 | 2.51 |
+| --- | --- | --- |
+| `WorldSpeed` | Not available, `Missing` lists every part | Yes |
+| `Waypoint` | Yes | Yes |
+
 ## API
 
 The class `API`, in CET `SpudUtils_API`.
 
 ### `API.Version() -> String`
 
-The installed version, such as `"0.1.0"`.
+The installed version, such as `"0.2.0"`.
 
 ### `API.AtLeast(major: Int32, minor: Int32, patch: Int32) -> Bool`
 

@@ -105,7 +105,7 @@ The parts that do not work on the running game version. Empty when all of them d
 - **Screen effects follow too**: glitch and scan effects run on the same clock as neon.
 - **People, physics, rain, fire and water** already follow the game speed without SpudUtils.
 - **Hologram flicker is random every frame**, so it looks as busy in slow motion as at normal speed. It stops at 0.
-- **Game version:** 2.51. On any other version the functions still exist, and `Missing` lists what does not work.
+- **Game version:** 2.51. On 2.5 the functions exist but do nothing, and `Missing` lists every part.
 
 ## Log
 

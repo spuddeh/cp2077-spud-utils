@@ -8,7 +8,7 @@ zips `red4ext` and `r6` and attaches the zip to the GitHub Release. The mod has 
 1. Set the version in every place that names it:
    - `plugin/src/Main.cpp`: the `Mod Version:` header and `RED4EXT_V1_SEMVER`
    - `plugin/src/Plugin.hpp`: the header, `kModVersion` and `SPUDUTILS_VERSION_PARTS`
-   - the `Mod Version:` header of the other plugin files and both `.reds` files
+   - the `Mod Version:` header of the other plugin files and every `.reds` file
    - `@changelog.md`, `nexus_changelog.md` and `currentVersion` in `release-manifest.json`
    - the zip name and the expected output in `docs/try-it.md`
 2. Run `pwsh -File plugin/build.ps1`. CI does not build the DLL, so the committed one is what ships.

@@ -11,6 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 errors = []
 
+# The engine's names for types a script declares differently.
+ENGINE = {"ref<MappinSystem>": "handle:gamemappinsMappinSystem", "NewMappinID": "gameNewMappinID"}
+
 api, declared = set(), {}
 for path in sorted((ROOT / "r6/scripts/SpudUtils").rglob("*.reds")):
     owner, previous = "", ""
@@ -19,7 +22,7 @@ for path in sorted((ROOT / "r6/scripts/SpudUtils").rglob("*.reds")):
         if m := re.match(r"public (?:abstract |final )*class (\w+)", text):
             owner = m[1]
         elif m := re.match(r"native func (\w+)\((.*)\) -> (.+);", text):
-            types = [p.split(":")[1].strip() for p in m[2].split(",") if p.strip()]
+            types = [ENGINE.get(t, t) for t in (p.split(":")[1].strip() for p in m[2].split(",") if p.strip())]
             declared[m[1]] = (m[3], types)
         elif m := re.match(r"public static func (\w+\(.*\) -> .+?) \{", text):
             api.add(f"{owner}.{m[1]}")

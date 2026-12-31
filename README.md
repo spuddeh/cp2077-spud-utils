@@ -6,6 +6,7 @@ A shared library for Cyberpunk 2077 mods. It does nothing on its own: other mods
 
 - **World speed:** ads, neon, holograms, videos, plant wind and traffic follow slow motion, a full stop and speed-up.
   The unmodded game leaves them at normal speed.
+- **Waypoint:** a map pin a mod sets becomes the tracked waypoint, with its GPS route, without the world map being opened.
 
 ## Download
 
@@ -22,7 +23,7 @@ Every function is documented in [docs](docs/README.md).
 
 ## Requirements
 
-- Cyberpunk 2077, game version 2.51
+- Cyberpunk 2077, game version 2.51. On 2.5 only the waypoint part works.
 - [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380)
 - [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511)
 

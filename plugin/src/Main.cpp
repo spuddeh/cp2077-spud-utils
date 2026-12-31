@@ -2,11 +2,12 @@
 // Mod Name: SpudUtils
 // Author: Spuddeh
 // Description: Loads the modules and registers the natives behind the script API.
-// Mod Version: 0.1.0
+// Mod Version: 0.2.0
 // Credits: RED4ext by WopsS.
 // ======================================================================================
 
 #include "Plugin.hpp"
+#include "Waypoint.hpp"
 #include "WorldSpeed.hpp"
 
 #include <algorithm>
@@ -94,6 +95,36 @@ void RegisterNatives()
     SPUDUTILS_NATIVE(SpudUtils_Version, "String");
     SPUDUTILS_NATIVE(SpudUtils_AtLeast, "Bool", {"Int32", "major"}, {"Int32", "minor"}, {"Int32", "patch"});
     worldspeed::RegisterNatives();
+    waypoint::RegisterNatives();
+}
+
+// The running game's file version, which RED4ext compares with the one a plugin declares.
+RED4ext::v1::FileVer GameFileVersion()
+{
+    const HMODULE image = GetModuleHandleW(nullptr);
+    const HRSRC found = FindResourceW(image, MAKEINTRESOURCEW(1), MAKEINTRESOURCEW(16));  // RT_VERSION
+    const HGLOBAL loaded = found ? LoadResource(image, found) : nullptr;
+    const auto* data = loaded ? static_cast<const uint8_t*>(LockResource(loaded)) : nullptr;
+    const size_t size = found ? SizeofResource(image, found) : 0;
+    for (size_t i = 0; data && i + sizeof(VS_FIXEDFILEINFO) <= size; i += sizeof(DWORD))
+    {
+        VS_FIXEDFILEINFO info;
+        std::memcpy(&info, data + i, sizeof(info));
+        if (info.dwSignature == 0xFEEF04BD)
+        {
+            return RED4EXT_V1_FILEVER(HIWORD(info.dwFileVersionMS), LOWORD(info.dwFileVersionMS),
+                                      HIWORD(info.dwFileVersionLS), LOWORD(info.dwFileVersionLS));
+        }
+    }
+    return RED4EXT_V1_FILEVER(0, 0, 0, 0);
+}
+
+bool Is250()
+{
+    const RED4ext::v1::FileVer game = GameFileVersion();
+    const RED4ext::v1::FileVer v250 = RED4EXT_V1_RUNTIME_VERSION_2_50;
+    return game.major == v250.major && game.minor == v250.minor && game.build == v250.build &&
+           game.revision == v250.revision;
 }
 } // namespace
 } // namespace spudutils
@@ -102,8 +133,10 @@ RED4EXT_C_EXPORT void RED4EXT_CALL Query(RED4ext::v1::PluginInfo* aInfo)
 {
     aInfo->name = L"SpudUtils";
     aInfo->author = L"Spuddeh";
-    aInfo->version = RED4EXT_V1_SEMVER(0, 1, 0);
-    aInfo->runtime = RED4EXT_V1_RUNTIME_VERSION_INDEPENDENT;
+    aInfo->version = RED4EXT_V1_SEMVER(0, 2, 0);
+    // Natives need the SDK's type layouts, which match game 2.5 and 2.51. RED4ext loads a plugin only on the
+    // version it declares, so 2.5 is declared on 2.5 and 2.51 everywhere else, which refuses any other game.
+    aInfo->runtime = spudutils::Is250() ? RED4EXT_V1_RUNTIME_VERSION_2_50 : RED4EXT_V1_RUNTIME_VERSION_2_51;
     aInfo->sdk = RED4EXT_V1_SDK_VERSION_CURRENT;
 }
 
@@ -122,6 +155,7 @@ RED4EXT_C_EXPORT bool RED4EXT_CALL Main(RED4ext::v1::PluginHandle aHandle, RED4e
         spudutils::g_sdk = aSdk;
         spudutils::g_handle = aHandle;
         spudutils::worldspeed::Attach();
+        spudutils::waypoint::Attach();
         RED4ext::CRTTISystem::Get()->AddPostRegisterCallback(&spudutils::RegisterNatives);
     }
     return true;

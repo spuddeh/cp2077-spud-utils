@@ -2,7 +2,7 @@
 // Mod Name: SpudUtils
 // Author: Spuddeh
 // Description: What every module shares: the SDK handles, checked hooks and native registration.
-// Mod Version: 0.1.0
+// Mod Version: 0.2.0
 // Credits: RED4ext by WopsS.
 // ======================================================================================
 
@@ -18,8 +18,8 @@
 
 namespace spudutils
 {
-constexpr const char* kModVersion = "0.1.0";
-#define SPUDUTILS_VERSION_PARTS 0, 1, 0
+constexpr const char* kModVersion = "0.2.0";
+#define SPUDUTILS_VERSION_PARTS 0, 2, 0
 
 extern const RED4ext::v1::Sdk* g_sdk;
 extern RED4ext::v1::PluginHandle g_handle;
