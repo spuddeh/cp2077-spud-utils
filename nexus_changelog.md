@@ -1,4 +1,4 @@
-### [Unreleased - v0.2.0]
+### v0.2.0
 
 - New: Mods can track a map pin with its GPS route straight away, without the world map being opened.
 - New: Loads on game 2.5 as well as 2.51. On 2.5 only the waypoint part works.

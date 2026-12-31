@@ -1,13 +1,12 @@
 # Changelog - SpudUtils
 
-## [0.2.0] - Unreleased
+## [0.2.0] - 2026-12-31
 
 ### Added
 
 - `Waypoint.Track` and `Waypoint.IsAvailable`: a registered map pin becomes the tracked waypoint through the engine's
   queued `SetMappinTracked`. Moved from Map Waypoint Bug Fixes (`MappinSystem.TrackMappinByID`), without its `force`
-  argument, which changed nothing on a tracked pin. Works on game 2.5 and 2.51.
-
+  argument, which changed nothing on a tracked pin. Resolves on game 2.5 and 2.51, run in game on 2.51.
 - Module `SpudUtils.V0_2`, so a redscript mod can guard on 0.2 or newer. `ModuleExists("SpudUtils")` is also true for
   0.1.0, which has no `Waypoint`.
 
